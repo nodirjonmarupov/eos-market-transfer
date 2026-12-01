@@ -1,0 +1,31 @@
+[project]
+name = "eos-market-transfer"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "MARUPOV NODIRJON SOBIRJON UGLI", email = "nodirjonmarupov850@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "opencv-python>=5.1.0.95",
+    "paddleocr>=3.7.0",
+    "paddlepaddle>=3.3.1",
+    "pyautogui>=0.9.54",
+    "pyinstaller>=6.22.3",
+    "pywin32>=312",
+    "pywinauto>=0.6.9",
+    "tkinter-tooltip>=3.1.2",
+]
+
+[project.scripts]
+eos-market-transfer = "eos_market_transfer:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

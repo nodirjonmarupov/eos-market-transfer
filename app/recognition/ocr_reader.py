@@ -19,7 +19,15 @@ _ocr_process = None
 
 def _get_base_dir() -> Path:
     if getattr(sys, "frozen", False):
-        return Path(sys._MEIPASS)
+        exe_dir = Path(sys.executable).resolve().parent
+        # Avval .exe turgan papka yonidagi ocr_engine ni tekshiramiz
+        if (exe_dir / "ocr_engine").exists():
+            return exe_dir
+        # Zaxira variant: agar --add-data orqali _MEIPASS ichiga qo'shilgan bo'lsa
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass and (Path(meipass) / "ocr_engine").exists():
+            return Path(meipass)
+        return exe_dir
     return Path(__file__).resolve().parents[2]
 
 

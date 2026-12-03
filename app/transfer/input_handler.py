@@ -64,7 +64,7 @@ def _send_text_pywinauto(hwnd: int, text: str) -> bool:
         app.top_window().type_keys(text, with_spaces=True)
         return True
     except Exception as e:
-        log.warning(f"pywinauto ishlamadi: {e} -> SendInput ga o'tamiz")
+        log.warning(f"pywinauto ishlamadi: {e} -> SendInput ga o tamiz")
         return False
 
 
@@ -86,7 +86,7 @@ class InputHandler:
         time.sleep(0.02)
         pyautogui.press('backspace')
         time.sleep(0.04)
-        log.debug(f"Focus (품명): ({cx}, {cy})")
+        log.debug(f"Focus: ({cx}, {cy})")
 
     def type_text(self, text: str, hwnd: int = None):
         log.debug(f"Yoziladigan matn: {text}")
@@ -104,54 +104,54 @@ class InputHandler:
 
     def select_color(self, color: str):
         log.debug(f"Rang tanlanmoqda: {color}")
+
         if not self.writer_region:
+            log.warning("writer_region yoq")
             pyautogui.press('enter')
             return
 
-        try:
-            from app.recognition.screenshot import capture_window
-            from app.recognition.ocr_reader import read_text_with_coords
-            from app.recognition.korean_text import clean_text, is_color
+        from app.recognition.screenshot import capture_window
+        from app.recognition.ocr_reader import read_text_with_coords
+        from app.recognition.korean_text import clean_text, is_color
 
-            image = capture_window(
-                self.writer_region.x,
-                self.writer_region.y,
-                self.writer_region.width,
-                self.writer_region.height
-            )
-            ocr_results = read_text_with_coords(image)
+        MAX_TRIES = 30
 
-            sorted_items = sorted(ocr_results, key=lambda x: x["y_center"])
-            color_items = []
-            for item in sorted_items:
-                cleaned = clean_text(item["text"])
-                if cleaned and is_color(cleaned):
-                    color_items.append((cleaned, item["y_center"]))
+        for i in range(MAX_TRIES):
+            try:
+                image = capture_window(
+                    self.writer_region.x,
+                    self.writer_region.y,
+                    self.writer_region.width,
+                    self.writer_region.height
+                )
+                ocr_results = read_text_with_coords(image)
 
-            log.debug(f"Dropdown ranglar: {[c for c, _ in color_items]}")
+                color_items = []
+                for item in ocr_results:
+                    cleaned = clean_text(item["text"])
+                    if cleaned and is_color(cleaned):
+                        color_items.append((cleaned, item["y_center"]))
 
-            if not color_items:
-                log.warning(f"Dropdown ranglar ro'yxati bo'sh (qidirilgan: {color})")
-                pyautogui.press('enter')
-                time.sleep(0.1)
-                return
+                color_items.sort(key=lambda x: x[1])
 
-            target_idx = next((idx for idx, (c, _) in enumerate(color_items) if c == color), None)
+                if color_items:
+                    current = color_items[0][0]
+                    log.debug(f"[{i}] Hozirgi: {current} Kerakli: {color}")
 
-            if target_idx is not None:
-                for _ in range(target_idx):
-                    pyautogui.press('down')
-                    time.sleep(0.05)
-                pyautogui.press('enter')
-                log.debug(f"{target_idx} ta 'down' dan keyin tanlandi: {color}")
-            else:
-                log.warning(f"Rang topilmadi: {color}")
-                pyautogui.press('enter')
+                    if current == color:
+                        pyautogui.press('enter')
+                        log.debug(f"Rang tanlandi: {color}")
+                        time.sleep(0.1)
+                        return
 
-        except Exception as e:
-            log.warning(f"OCR ishlamadi: {e}")
-            pyautogui.press('enter')
+            except Exception as e:
+                log.warning(f"OCR xato: {e}")
 
+            pyautogui.press('down')
+            time.sleep(0.15)
+
+        log.warning(f"{MAX_TRIES} urinishdan keyin topilmadi: {color}")
+        pyautogui.press('enter')
         time.sleep(0.1)
 
     def type_quantity(self, quantity: int):

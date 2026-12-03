@@ -48,7 +48,8 @@ class TransferEngine:
 
             input_handler.focus_writer()
 
-            input_handler.type_text(product.name, hwnd=hwnd)
+            half = product.name[:len(product.name) // 2]
+            input_handler.type_text(half, hwnd=hwnd)
             time.sleep(DELAY_LONG)
 
             input_handler.select_color(product.color)

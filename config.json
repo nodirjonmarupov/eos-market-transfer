@@ -1,14 +1,14 @@
 ﻿{
   "reader_region": {
-    "x": 8,
-    "y": 416,
+    "x": 10,
+    "y": 194,
     "width": 942,
-    "height": 378
+    "height": 358
   },
   "writer_region": {
-    "x": 969,
-    "y": 420,
-    "width": 937,
-    "height": 149
+    "x": 973,
+    "y": 192,
+    "width": 946,
+    "height": 379
   }
 }

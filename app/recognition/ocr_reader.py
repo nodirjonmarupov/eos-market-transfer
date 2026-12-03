@@ -64,7 +64,7 @@ def get_ocr() -> subprocess.Popen:
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         text=True,
-        encoding="utf-8",
+        encoding="utf-8", errors="replace",
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
     )
 
@@ -162,7 +162,9 @@ def read_all_rows(region: RegionConfig, max_scroll: int = 50) -> list:
         # Yangilarini qo'sh
         for item in items:
             if item.get("text", "") in new_texts:
-                all_items.append(item)
+                box = item.get("box", [[0,0],[0,0],[0,0],[0,0]]); item["y_center"] = (box[0][1] + box[2][1]) / 2
+                item["coords"] = box
+                item["text"] = item.get("text", ""); all_items.append(item)
 
         last_texts = current_texts
         scroll_count += 1

@@ -9,3 +9,6 @@ ocr_engine/
 logs/
 *.log
 .env
+
+ocr_engine.zip
+ocr_engine/

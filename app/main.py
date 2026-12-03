@@ -45,7 +45,7 @@ def _on_start(window, controller):
 def _run_pipeline(window, controller):
     try:
         from app.recognition.screenshot import capture_window
-        from app.recognition.ocr_reader import read_text_with_coords
+        from app.recognition.ocr_reader import read_text_with_coords, read_all_rows
         from app.processing.parser import parse_all
         from app.processing.validator import validate_all
 
@@ -54,7 +54,7 @@ def _run_pipeline(window, controller):
         image = capture_window(r.x, r.y, r.width, r.height)
 
         window.update_status("🔍 OCR o'qimoqda...")
-        ocr_results = read_text_with_coords(image)
+        ocr_results = read_all_rows(r)
 
         window.update_status("⚙ Ma'lumot tahlil qilinmoqda...")
         products = parse_all(ocr_results)

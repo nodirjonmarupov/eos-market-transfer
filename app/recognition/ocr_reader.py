@@ -12,6 +12,7 @@ import cv2
 import numpy as np
 # app/recognition/ocr_reader.py boshiga
 from app.utils.logger import get_logger
+from app.config import RegionConfig
 log = get_logger("recognition")
 
 _ocr_process = None
@@ -132,3 +133,39 @@ def read_text_with_coords(image: np.ndarray) -> List[dict]:
             "coords": coords,
         })
     return output
+
+def read_all_rows(region: RegionConfig, max_scroll: int = 50) -> list:
+    """
+    Jadval oxirigacha scroll qilib barcha qatorlarni o'qiydi.
+    Yangi qator kelmasa — tugadi deb hisoblaydi.
+    """
+    from app.recognition.screenshot import capture_window
+    from app.automation.scrolling import scroll_down
+
+    all_items = []
+    last_texts = set()
+    scroll_count = 0
+
+    while scroll_count < max_scroll:
+        # Screenshot ol
+        image = capture_window(region.x, region.y, region.width, region.height)
+        items = _run_ocr(image)
+
+        # Yangi qatorlar bormi?
+        current_texts = set(i.get("text", "") for i in items)
+        new_texts = current_texts - last_texts
+
+        if not new_texts and scroll_count > 0:
+            log.info(f"✅ Jadval tugadi — {scroll_count} scroll, {len(all_items)} qator")
+            break
+
+        # Yangilarini qo'sh
+        for item in items:
+            if item.get("text", "") in new_texts:
+                all_items.append(item)
+
+        last_texts = current_texts
+        scroll_count += 1
+        scroll_down(region)
+
+    return all_items
